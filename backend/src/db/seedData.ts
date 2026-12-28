@@ -2,6 +2,7 @@ export interface BackendUser {
   id: string;
   name: string;
   phone: string;
+  email?: string;
   role: 'PASSENGER' | 'DRIVER' | 'ADMIN';
   verified: boolean;
   aadhaarVerified: boolean;

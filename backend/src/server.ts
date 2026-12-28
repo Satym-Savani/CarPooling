@@ -2,7 +2,7 @@ import cors from 'cors';
 import 'dotenv/config';
 import express, { type Request, type Response } from 'express';
 import { connectMongo, getMongoDb } from './db/mongo.ts';
-import { authenticateUser, listUsers } from './services/authService.ts';
+import { AuthError, authenticateUser, listUsers } from './services/authService.ts';
 import { createBooking, listBookings, listPayments } from './services/bookingService.ts';
 import { getRide, listRides, publishRide } from './services/rideService.ts';
 
@@ -26,7 +26,8 @@ app.post('/api/auth', async (req: Request, res: Response) => {
     const result = await authenticateUser(req.body || {});
     res.json(result);
   } catch (err) {
-    res.status(400).json({ error: err instanceof Error ? err.message : 'Authentication failed' });
+    const status = err instanceof AuthError ? err.statusCode : 400;
+    res.status(status).json({ error: err instanceof Error ? err.message : 'Authentication failed' });
   }
 });
 

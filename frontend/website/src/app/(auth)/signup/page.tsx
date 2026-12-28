@@ -9,26 +9,50 @@ export default function SignupPage() {
   const { login } = useSahyatra();
   const router = useRouter();
   const [name, setName] = useState('');
-  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
+  const [phoneDigits, setPhoneDigits] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    const res = await fetch('/api/auth', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: name.trim(), phone: phone.trim(), mode: 'signup' }),
-    });
-    const data = (await res.json()) as {
-      user?: { name: string; phone: string; verified: boolean };
-    };
-    login(
-      data.user || {
-        name: name.trim() || 'Sahyatra Traveller',
-        phone: phone.trim() || '+91 98765 43210',
-        verified: true,
-      },
-    );
-    router.push('/rides');
+    setError(null);
+    if (!email.trim()) {
+      setError('Please enter your email address.');
+      return;
+    }
+    if (phoneDigits.length !== 10) {
+      setError('Please enter a valid 10-digit mobile number.');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const res = await fetch('/api/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.trim(),
+          phone: `+91 ${phoneDigits}`,
+          mode: 'signup',
+        }),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        user?: { name: string; phone: string; email?: string; verified: boolean };
+        error?: string;
+      };
+      if (!res.ok || !data.user) {
+        setError(data.error || 'Sign up failed. Please try again.');
+        return;
+      }
+      login(data.user);
+      router.push('/rides');
+    } catch {
+      setError('Unable to reach server. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -39,6 +63,14 @@ export default function SignupPage() {
           Join verified commuters across Gujarat and Mumbai.
         </p>
         <form onSubmit={handleSubmit} className="flex flex-col gap-gutter-md">
+          {error && (
+            <div
+              role="alert"
+              className="px-gutter-md py-gutter-sm rounded-md bg-error-container text-on-error-container text-body-sm"
+            >
+              {error}
+            </div>
+          )}
           <label className="flex flex-col gap-1">
             <span className="text-label-md text-secondary">Full name</span>
             <input
@@ -51,21 +83,41 @@ export default function SignupPage() {
             />
           </label>
           <label className="flex flex-col gap-1">
-            <span className="text-label-md text-secondary">Mobile number (+91)</span>
+            <span className="text-label-md text-secondary">Email address</span>
             <input
-              type="tel"
+              type="email"
               required
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder="+91 98765 43210"
-              className="min-h-[44px] px-gutter-md bg-surface border border-outline-variant rounded-md text-body-md tabular-nums"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+              className="min-h-[44px] px-gutter-md bg-surface border border-outline-variant rounded-md text-body-md"
             />
+          </label>
+          <label className="flex flex-col gap-1">
+            <span className="text-label-md text-secondary">Mobile number</span>
+            <div className="flex items-stretch">
+              <span className="inline-flex items-center px-gutter-md bg-surface-container-low border border-r-0 border-outline-variant rounded-l-md text-body-md font-semibold text-secondary tabular-nums select-none">
+                +91
+              </span>
+              <input
+                type="tel"
+                inputMode="numeric"
+                pattern="[0-9]{10}"
+                maxLength={10}
+                required
+                value={phoneDigits}
+                onChange={(e) => setPhoneDigits(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                placeholder="9876543210"
+                className="flex-1 min-h-[44px] px-gutter-md bg-surface border border-outline-variant rounded-r-md text-body-md tabular-nums"
+              />
+            </div>
           </label>
           <button
             type="submit"
-            className="min-h-[48px] bg-primary text-on-primary rounded-md font-label text-label-lg hover:bg-secondary"
+            disabled={submitting}
+            className="min-h-[48px] bg-primary text-on-primary rounded-md font-label text-label-lg hover:bg-secondary disabled:opacity-60"
           >
-            Sign up
+            {submitting ? 'Creating account...' : 'Sign up'}
           </button>
           <p className="text-center text-body-sm text-on-surface-variant">
             Already have an account?{' '}

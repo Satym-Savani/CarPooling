@@ -7,6 +7,7 @@ import type { Booking, PaymentMethod, Ride } from '@sahyatra/types';
 export interface UserSession {
   name: string;
   phone: string;
+  email?: string;
   verified: boolean;
 }
 
