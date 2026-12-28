@@ -1,0 +1,119 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  PASSENGER
+  DRIVER
+  ADMIN
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  REFUNDED
+}
+
+model User {
+  id              String    @id @default(auto()) @map("_id") @db.ObjectId
+  name            String
+  phone           String    @unique
+  email           String?   @unique
+  role            UserRole  @default(PASSENGER)
+  verified        Boolean   @default(false)
+  aadhaarVerified Boolean   @default(false)
+  dlVerified      Boolean   @default(false)
+  avatar          String?
+  rating          Float     @default(5.0)
+  reviewCount     Int       @default(0)
+  tripsCompleted  Int       @default(0)
+  bio             String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  vehicles Vehicle[]
+  rides    Ride[]    @relation("DriverRides")
+  bookings Booking[] @relation("PassengerBookings")
+}
+
+model Vehicle {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  ownerId      String   @db.ObjectId
+  model        String
+  color        String
+  registration String   @unique
+  ac           Boolean  @default(true)
+  luggage      String   @default("Medium bag")
+  createdAt    DateTime @default(now())
+
+  owner User   @relation(fields: [ownerId], references: [id])
+  rides Ride[]
+}
+
+model Ride {
+  id               String   @id @default(auto()) @map("_id") @db.ObjectId
+  driverId         String   @db.ObjectId
+  vehicleId        String   @db.ObjectId
+  origin           String
+  pickupPoint      String
+  destination      String
+  dropoffPoint     String
+  via              String
+  departureTime    String
+  departureMinutes Int
+  arrivalTime      String
+  duration         String
+  date             String
+  pricePerSeat     Int
+  seatsTotal       Int
+  seatsLeft        Int
+  instantBook      Boolean  @default(true)
+  preferences      String[]
+  createdAt        DateTime @default(now())
+
+  driver   User      @relation("DriverRides", fields: [driverId], references: [id])
+  vehicle  Vehicle   @relation(fields: [vehicleId], references: [id])
+  bookings Booking[]
+
+  @@index([origin, destination, date])
+}
+
+model Booking {
+  id            String        @id @default(auto()) @map("_id") @db.ObjectId
+  bookingCode   String        @unique
+  rideId        String        @db.ObjectId
+  passengerId   String        @db.ObjectId
+  seats         Int
+  totalPrice    Int
+  paymentMethod String
+  status        BookingStatus @default(CONFIRMED)
+  createdAt     DateTime      @default(now())
+
+  ride      Ride     @relation(fields: [rideId], references: [id])
+  passenger User     @relation("PassengerBookings", fields: [passengerId], references: [id])
+  payment   Payment?
+}
+
+model Payment {
+  id             String        @id @default(auto()) @map("_id") @db.ObjectId
+  bookingId      String        @unique @db.ObjectId
+  amount         Int
+  currency       String        @default("INR")
+  method         String
+  status         PaymentStatus @default(PAID)
+  transactionRef String        @unique
+  createdAt      DateTime      @default(now())
+
+  booking Booking @relation(fields: [bookingId], references: [id])
+}

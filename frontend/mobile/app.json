@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "Sahyatra",
+    "slug": "sahyatra-carpooling",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "sahyatra",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "in.sahyatra.app"
+    },
+    "android": {
+      "package": "in.sahyatra.app"
+    }
+  }
+}

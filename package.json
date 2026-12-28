@@ -1,0 +1,21 @@
+{
+  "name": "carpooling",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "frontend/website",
+    "frontend/admin",
+    "frontend/mobile",
+    "backend",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:website": "npm --workspace=frontend/website run dev",
+    "build:website": "npm --workspace=frontend/website run build",
+    "dev:backend": "npm --workspace=backend run dev",
+    "start:backend": "npm --workspace=backend run start",
+    "dev:admin": "npm --workspace=frontend/admin run dev",
+    "dev:mobile": "npm --workspace=frontend/mobile run start",
+    "test:backend": "npm --workspace=backend run test"
+  }
+}
