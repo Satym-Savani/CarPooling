@@ -10,7 +10,7 @@ import { listRides } from '@/services/rideService';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Carpooling — Your journey. Shared.',
+  title: 'CarPooling — Your journey. Shared.',
   description: "India's trusted intercity carpooling marketplace launching in Gujarat & Mumbai.",
 };
 

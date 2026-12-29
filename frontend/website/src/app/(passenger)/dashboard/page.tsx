@@ -48,7 +48,7 @@ export default function PassengerDashboardPage() {
           <p className="font-headline text-title-lg text-secondary mt-1">
             {user?.verified ? 'Aadhaar & Mobile Verified' : 'Guest Session'}
           </p>
-          <span className="text-body-sm text-on-surface-variant">Trusted Sahyatra community</span>
+          <span className="text-body-sm text-on-surface-variant">Trusted CarPooling community</span>
         </div>
       </div>
     </main>

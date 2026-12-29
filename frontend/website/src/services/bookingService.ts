@@ -34,7 +34,7 @@ export function createBooking(input: CreateBookingInput): {
     bookingId: code,
     rideId: ride.id,
     passengerId: 'pax-demo',
-    passengerName: input.passengerName || 'Sahyatra Traveller',
+    passengerName: input.passengerName || 'CarPooling Traveller',
     origin: ride.origin,
     destination: ride.destination,
     pickupPoint: ride.pickupPoint,

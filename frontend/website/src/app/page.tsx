@@ -29,7 +29,7 @@ const REVIEWS = [
     role: 'Verified Driver · Ahmedabad → Mumbai',
     avatar: '/images/driver_aarav.jpg',
     quote:
-      'Driving alone to Mumbai every second Friday used to cost me ₹4,500 in fuel and tolls. Sharing 3 seats on Sahyatra covers almost 70% of my trip cost.',
+      'Driving alone to Mumbai every second Friday used to cost me ₹4,500 in fuel and tolls. Sharing 3 seats on CarPooling covers almost 70% of my trip cost.',
   },
   {
     id: 'rev-3',
@@ -44,7 +44,7 @@ const REVIEWS = [
 const FAQ_ITEMS = [
   {
     id: 'faq-1',
-    question: 'How are drivers verified on Sahyatra?',
+    question: 'How are drivers verified on CarPooling?',
     answer:
       'Every driver must verify their +91 mobile number, government-issued ID (Aadhaar or Passport), and a valid Indian Driving Licence along with vehicle registration (RC) before publishing any journey.',
   },
@@ -373,7 +373,7 @@ export default function HomePage() {
               Verified drivers and passenger safety at every kilometre
             </h2>
             <p className="text-body-md text-on-surface-variant text-pretty">
-              Sahyatra is built for Indian families, students, and daily professionals. Every member verifies their mobile number and government ID before travelling.
+              CarPooling is built for Indian families, students, and daily professionals. Every member verifies their mobile number and government ID before travelling.
             </p>
             <div className="pt-gutter-sm">
               <button
@@ -525,7 +525,7 @@ export default function HomePage() {
             Frequently asked questions
           </h2>
           <p className="text-body-sm md:text-body-md text-on-surface-variant mt-gutter-xs">
-            Everything you need to know about carpooling on Sahyatra.
+            Everything you need to know about carpooling on CarPooling.
           </p>
         </div>
 
@@ -558,7 +558,7 @@ export default function HomePage() {
         <div className="bg-surface-container-low rounded-xl p-gutter-lg md:p-gutter-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-lg border border-outline-variant/40">
           <div className="max-w-xl flex flex-col gap-gutter-sm">
             <h2 className="font-headline text-headline-sm md:text-headline-md text-secondary">
-              Take Sahyatra on the highway
+              Take CarPooling on the highway
             </h2>
             <p className="text-body-sm md:text-body-md text-on-surface-variant text-pretty">
               Get instant ride alerts, live pickup tracking, and one-tap UPI booking on iOS and Android.
@@ -567,7 +567,7 @@ export default function HomePage() {
           <div className="flex flex-wrap items-center gap-gutter-md shrink-0">
             <button
               type="button"
-              onClick={() => showToast('Sahyatra iOS app is launching soon across Gujarat!')}
+              onClick={() => showToast('CarPooling iOS app is launching soon across Gujarat!')}
               className="inline-flex items-center gap-gutter-sm min-h-[48px] px-gutter-lg bg-secondary text-on-secondary rounded-md hover:bg-primary transition-colors duration-state-change"
             >
               <span className="material-symbols-outlined" aria-hidden="true">
@@ -580,7 +580,7 @@ export default function HomePage() {
             </button>
             <button
               type="button"
-              onClick={() => showToast('Sahyatra Android app is launching soon across Gujarat!')}
+              onClick={() => showToast('CarPooling Android app is launching soon across Gujarat!')}
               className="inline-flex items-center gap-gutter-sm min-h-[48px] px-gutter-lg bg-secondary text-on-secondary rounded-md hover:bg-primary transition-colors duration-state-change"
             >
               <span className="material-symbols-outlined" aria-hidden="true">

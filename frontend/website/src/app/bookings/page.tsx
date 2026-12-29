@@ -15,7 +15,7 @@ export default function BookingsPage() {
             My bookings
           </h1>
           <p className="text-body-sm text-on-surface-variant mt-1">
-            Your confirmed Sahyatra seats and booking references.
+            Your confirmed CarPooling seats and booking references.
           </p>
         </div>
         <Link
@@ -68,11 +68,17 @@ export default function BookingsPage() {
                   Driver: {b.driverName} · {b.seats} {b.seats === 1 ? 'seat' : 'seats'}
                 </p>
               </div>
-              <div className="sm:text-right shrink-0">
+              <div className="sm:text-right shrink-0 flex flex-col sm:items-end gap-1.5">
                 <span className="font-headline text-headline-sm text-primary tabular-nums block">
                   {formatINR(b.totalPrice)}
                 </span>
                 <span className="text-label-sm text-outline">Paid in full</span>
+                <Link
+                  href={`/rides/${encodeURIComponent(b.rideId)}`}
+                  className="text-label-sm text-primary font-semibold hover:underline"
+                >
+                  View ride details →
+                </Link>
               </div>
             </article>
           ))}

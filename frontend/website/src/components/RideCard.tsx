@@ -1,12 +1,13 @@
 import type { Ride } from '@sahyatra/types';
 import { formatINR } from '@sahyatra/utils';
+import Link from 'next/link';
 
 interface RideCardProps {
   ride: Ride;
-  onViewRide: (rideId: string) => void;
+  onViewRide?: (rideId: string) => void;
 }
 
-export function RideCard({ ride, onViewRide }: RideCardProps) {
+export function RideCard({ ride }: RideCardProps) {
   const isSoldOut = ride.seatsLeft <= 0;
 
   return (
@@ -63,18 +64,22 @@ export function RideCard({ ride, onViewRide }: RideCardProps) {
                 : `per seat · ${ride.seatsLeft} ${ride.seatsLeft === 1 ? 'seat' : 'seats'} left`}
             </span>
           </div>
-          <button
-            type="button"
-            onClick={() => onViewRide(ride.id)}
-            disabled={isSoldOut}
-            className={`inline-flex items-center justify-center min-h-[40px] px-gutter-lg rounded-md font-label text-label-lg transition-colors duration-state-change ${
-              isSoldOut
-                ? 'bg-surface-container text-outline cursor-not-allowed'
-                : 'bg-primary text-on-primary hover:bg-secondary'
-            }`}
-          >
-            {isSoldOut ? 'Full' : 'View ride'}
-          </button>
+          {isSoldOut ? (
+            <button
+              type="button"
+              disabled
+              className="inline-flex items-center justify-center min-h-[40px] px-gutter-lg rounded-md font-label text-label-lg bg-surface-container text-outline cursor-not-allowed"
+            >
+              Full
+            </button>
+          ) : (
+            <Link
+              href={`/rides/${encodeURIComponent(ride.id)}`}
+              className="inline-flex items-center justify-center min-h-[40px] px-gutter-lg rounded-md font-label text-label-lg transition-colors duration-state-change bg-primary text-on-primary hover:bg-secondary"
+            >
+              View ride
+            </Link>
+          )}
         </div>
       </div>
 

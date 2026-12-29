@@ -92,7 +92,7 @@ export function SahyatraProvider({
       rideId,
       seats,
       paymentMethod,
-      passengerName: user?.name || 'Sahyatra Traveller',
+      passengerName: user?.name || 'CarPooling Traveller',
     });
 
     setRides((prev) =>
@@ -141,7 +141,7 @@ export function SahyatraProvider({
           } catch {
             // Ignore
           }
-          setToastMessage('Signed out of Sahyatra.');
+          setToastMessage('Signed out of CarPooling.');
         },
         openPublishModal: () => setPublishModalOpen(true),
         closePublishModal: () => setPublishModalOpen(false),

@@ -58,7 +58,7 @@ export function createRide(input: CreateRideInput, driverName = 'Verified Driver
       reviewCount: 1,
       tripsCompleted: 1,
       joinedYear: 2026,
-      bio: 'Newly published Sahyatra ride sharing empty intercity seats.',
+      bio: 'Newly published CarPooling ride sharing empty intercity seats.',
     },
     vehicle: {
       id: `veh-${Date.now()}`,

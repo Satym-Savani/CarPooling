@@ -15,7 +15,7 @@ export function Footer() {
       <footer className="bg-secondary text-on-secondary border-t border-outline-variant/20 mt-gutter-xl">
         <div className="max-w-7xl mx-auto px-page-margin-mobile md:px-page-margin py-section-sm">
           <div className="pt-gutter-sm flex flex-col sm:flex-row items-center justify-between gap-gutter-md text-body-sm text-on-secondary/75">
-            <span>© 2026 Carpooling Mobility Pvt. Ltd. All rights reserved.</span>
+            <span>© 2026 CarPooling Mobility Pvt. Ltd. All rights reserved.</span>
             <span>Built for Gujarat &amp; India · Prices in INR (₹)</span>
           </div>
         </div>
@@ -89,10 +89,10 @@ export function Footer() {
 
         <div className="md:pt-gutter-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-sm text-body-sm text-on-secondary/70">
           <div className="flex flex-col gap-1 md:hidden">
-            <span className="font-headline text-title-md text-on-secondary">Carpooling</span>
-            <span>© 2026 Carpooling Mobility Pvt. Ltd. · Gujarat &amp; India</span>
+            <span className="font-headline text-title-md text-on-secondary">CarPooling</span>
+            <span>© 2026 CarPooling Mobility Pvt. Ltd. · Gujarat &amp; India</span>
           </div>
-          <span className="hidden md:inline">© 2026 Carpooling Mobility Pvt. Ltd. All rights reserved.</span>
+          <span className="hidden md:inline">© 2026 CarPooling Mobility Pvt. Ltd. All rights reserved.</span>
           <span className="hidden md:inline">Built for Gujarat &amp; India · Prices in INR (₹)</span>
         </div>
       </div>

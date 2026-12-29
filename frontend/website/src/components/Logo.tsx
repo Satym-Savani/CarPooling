@@ -25,7 +25,7 @@ export function Logo({ variant = 'light', size = 'md' }: LogoProps) {
         />
         {variant === 'light' && <circle cx="10.5" cy="21" r="2" fill="#24A66A" />}
       </svg>
-      <span className="font-headline text-title-lg tracking-tight">Carpooling</span>
+      <span className="font-headline text-title-lg tracking-tight">CarPooling</span>
     </span>
   );
 }
