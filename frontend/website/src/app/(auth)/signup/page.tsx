@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
+import GoogleButton from '@/components/GoogleButton';
 import { useSahyatra } from '@/components/SahyatraProvider';
 
 export default function SignupPage() {
@@ -119,6 +120,15 @@ export default function SignupPage() {
           >
             {submitting ? 'Creating account...' : 'Sign up'}
           </button>
+
+          <div className="flex items-center gap-gutter-sm" aria-hidden="true">
+            <div className="flex-1 h-px bg-outline-variant/60" />
+            <span className="text-label-sm text-outline uppercase tracking-wide">or</span>
+            <div className="flex-1 h-px bg-outline-variant/60" />
+          </div>
+
+          <GoogleButton onSuccess={() => router.push('/rides')} />
+
           <p className="text-center text-body-sm text-on-surface-variant">
             Already have an account?{' '}
             <Link href="/login" className="text-primary font-semibold hover:underline">

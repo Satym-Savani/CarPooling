@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
+import GoogleButton from './GoogleButton';
 import { useSahyatra } from './SahyatraProvider';
 
 export function AuthModal() {
@@ -216,6 +217,14 @@ export function AuthModal() {
           >
             {submitting ? 'Please wait...' : isSignup ? 'Sign up' : 'Continue'}
           </button>
+
+          <div className="flex items-center gap-gutter-sm" aria-hidden="true">
+            <div className="flex-1 h-px bg-outline-variant/60" />
+            <span className="text-label-sm text-outline uppercase tracking-wide">or</span>
+            <div className="flex-1 h-px bg-outline-variant/60" />
+          </div>
+
+          <GoogleButton />
 
           <p className="text-center text-body-sm text-on-surface-variant">
             {isSignup ? 'Already have an account? ' : 'New here? '}
