@@ -8,7 +8,10 @@ import { useSahyatra } from './SahyatraProvider';
 export function Footer() {
   const { openPublishModal } = useSahyatra();
   const pathname = usePathname();
-  const compact = pathname.startsWith('/rides') || pathname.startsWith('/bookings');
+  const compact =
+    pathname.startsWith('/rides') ||
+    pathname.startsWith('/bookings') ||
+    pathname.startsWith('/my-rides');
 
   if (compact) {
     return (

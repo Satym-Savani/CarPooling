@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Script from 'next/script';
 import { AuthModal } from '@/components/AuthModal';
 import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';
@@ -22,6 +23,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        <link rel="preconnect" href="https://accounts.google.com" />
+        <link rel="preconnect" href="https://maps.googleapis.com" />
+        <link rel="preconnect" href="https://maps.gstatic.com" crossOrigin="" />
         <link
           href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Source+Code+Pro:wght@600&display=swap"
           rel="stylesheet"
@@ -43,6 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Toast />
           </div>
         </SahyatraProvider>
+        <Script src="https://accounts.google.com/gsi/client" strategy="afterInteractive" />
       </body>
     </html>
   );

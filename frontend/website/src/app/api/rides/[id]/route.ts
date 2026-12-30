@@ -10,7 +10,9 @@ export async function GET(
   const { id } = await context.params;
 
   try {
-    const res = await fetch(`${BACKEND_URL}/api/rides/${encodeURIComponent(id)}`);
+    const res = await fetch(`${BACKEND_URL}/api/rides/${encodeURIComponent(id)}`, {
+      signal: AbortSignal.timeout(1000),
+    });
     if (res.ok) {
       const data = await res.json();
       return NextResponse.json(data);

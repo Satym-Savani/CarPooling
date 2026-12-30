@@ -1,14 +1,26 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { Suspense, useState, type FormEvent } from 'react';
 import GoogleButton from '@/components/GoogleButton';
 import { useSahyatra } from '@/components/SahyatraProvider';
 
-export default function LoginPage() {
+function getSafeNextPath(nextParam: string | null): string {
+  if (nextParam && nextParam.startsWith('/') && !nextParam.startsWith('//')) {
+    return nextParam;
+  }
+  return '/rides';
+}
+
+function LoginForm() {
   const { login } = useSahyatra();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const nextRaw = searchParams.get('next');
+  const nextPath = getSafeNextPath(nextRaw);
+  const signupHref = nextRaw ? `/signup?next=${encodeURIComponent(nextPath)}` : '/signup';
+
   const [loginBy, setLoginBy] = useState<'phone' | 'email'>('phone');
   const [phoneDigits, setPhoneDigits] = useState('');
   const [email, setEmail] = useState('');
@@ -48,7 +60,7 @@ export default function LoginPage() {
         return;
       }
       login(data.user);
-      router.push('/rides');
+      router.push(nextPath);
     } catch {
       setError('Unable to reach server. Please try again.');
     } finally {
@@ -61,7 +73,9 @@ export default function LoginPage() {
       <div className="bg-surface-card rounded-xl shadow-elevated border border-outline-variant/50 w-full max-w-md p-gutter-xl">
         <h1 className="font-headline text-headline-sm text-secondary mb-gutter-sm">Log in</h1>
         <p className="text-body-sm text-on-surface-variant mb-gutter-md">
-          Log in with your registered mobile number or email address.
+          {nextPath.startsWith('/rides/')
+            ? 'Log in to continue booking your seat on CarPooling.'
+            : 'Log in with your registered mobile number or email address.'}
         </p>
 
         <div className="grid grid-cols-2 gap-gutter-xs p-1 rounded-md bg-surface-container-low mb-gutter-md">
@@ -153,16 +167,32 @@ export default function LoginPage() {
             <div className="flex-1 h-px bg-outline-variant/60" />
           </div>
 
-          <GoogleButton onSuccess={() => router.push('/rides')} />
+          <GoogleButton onSuccess={() => router.push(nextPath)} />
 
           <p className="text-center text-body-sm text-on-surface-variant">
             New here?{' '}
-            <Link href="/signup" className="text-primary font-semibold hover:underline">
+            <Link href={signupHref} className="text-primary font-semibold hover:underline">
               Sign up
             </Link>
           </p>
         </form>
       </div>
     </main>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="flex-1 flex items-center justify-center px-page-margin-mobile py-section">
+          <div className="bg-surface-card rounded-xl shadow-elevated border border-outline-variant/50 w-full max-w-md p-gutter-xl text-center text-body-sm text-on-surface-variant">
+            Loading log in...
+          </div>
+        </main>
+      }
+    >
+      <LoginForm />
+    </Suspense>
   );
 }

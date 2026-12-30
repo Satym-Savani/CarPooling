@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { SahyatraApiClient } from '@sahyatra/api-client';
 import type { Booking, PaymentMethod, Ride } from '@sahyatra/types';
 
@@ -71,88 +71,154 @@ export function SahyatraProvider({
     return () => window.clearTimeout(timer);
   }, [toastMessage]);
 
-  const refreshRides = async () => {
+  const refreshRides = useCallback(async () => {
     const fresh = await api.searchRides();
     setRides(fresh);
-  };
+  }, []);
 
-  const publishRide = async (payload: Record<string, unknown>) => {
-    const created = await api.createRide({
-      ...payload,
-      driverName: user?.name || 'Verified Driver',
-    });
-    setRides((prev) => [created, ...prev]);
+  const openAuthModal = useCallback((mode: 'login' | 'signup') => {
+    setAuthModal(mode);
+  }, []);
+
+  const closeAuthModal = useCallback(() => {
+    setAuthModal(null);
+  }, []);
+
+  const login = useCallback((profile: UserSession) => {
+    setUser(profile);
+    try {
+      localStorage.setItem('sahyatra_user_v1', JSON.stringify(profile));
+    } catch {
+      // Ignore
+    }
+    setAuthModal(null);
+    setToastMessage(`Welcome back, ${profile.name}!`);
+  }, []);
+
+  const logout = useCallback(() => {
+    setUser(null);
+    try {
+      localStorage.removeItem('sahyatra_user_v1');
+    } catch {
+      // Ignore
+    }
+    setToastMessage('Signed out of CarPooling.');
+  }, []);
+
+  const openPublishModal = useCallback(() => {
+    setPublishModalOpen(true);
+  }, []);
+
+  const closePublishModal = useCallback(() => {
     setPublishModalOpen(false);
-    setToastMessage(`Published ${created.origin} → ${created.destination} ride!`);
-    return created;
-  };
+  }, []);
 
-  const bookRide = async (rideId: string, seats: number, paymentMethod: PaymentMethod) => {
-    const { booking } = await api.createBooking({
-      rideId,
-      seats,
-      paymentMethod,
-      passengerName: user?.name || 'CarPooling Traveller',
-    });
+  const openRideModal = useCallback((id: string) => {
+    setSelectedRideId(id);
+  }, []);
 
-    setRides((prev) =>
-      prev.map((r) => (r.id === rideId ? { ...r, seatsLeft: r.seatsLeft - seats } : r)),
-    );
-    setBookings((prev) => {
-      const next = [booking, ...prev];
-      try {
-        localStorage.setItem('sahyatra_bookings_v1', JSON.stringify(next));
-      } catch {
-        // Ignore storage errors
-      }
-      return next;
-    });
-    setToastMessage(`Booking ${booking.bookingId} confirmed!`);
-    return booking;
-  };
+  const closeRideModal = useCallback(() => {
+    setSelectedRideId(null);
+  }, []);
+
+  const clearToast = useCallback(() => {
+    setToastMessage(null);
+  }, []);
+
+  const showToast = useCallback((msg: string) => {
+    setToastMessage(msg);
+  }, []);
+
+  const publishRide = useCallback(
+    async (payload: Record<string, unknown>) => {
+      const created = await api.createRide({
+        ...payload,
+        driverName: user?.name || 'Verified Driver',
+      });
+      setRides((prev) => [created, ...prev]);
+      setPublishModalOpen(false);
+      setToastMessage(`Published ${created.origin} → ${created.destination} ride!`);
+      return created;
+    },
+    [user?.name],
+  );
+
+  const bookRide = useCallback(
+    async (rideId: string, seats: number, paymentMethod: PaymentMethod) => {
+      const { booking } = await api.createBooking({
+        rideId,
+        seats,
+        paymentMethod,
+        passengerName: user?.name || 'CarPooling Traveller',
+      });
+
+      setRides((prev) =>
+        prev.map((r) => (r.id === rideId ? { ...r, seatsLeft: r.seatsLeft - seats } : r)),
+      );
+      setBookings((prev) => {
+        const next = [booking, ...prev];
+        try {
+          localStorage.setItem('sahyatra_bookings_v1', JSON.stringify(next));
+        } catch {
+          // Ignore storage errors
+        }
+        return next;
+      });
+      setToastMessage(`Booking ${booking.bookingId} confirmed!`);
+      return booking;
+    },
+    [user?.name],
+  );
+
+  const contextValue = useMemo<SahyatraContextValue>(
+    () => ({
+      rides,
+      bookings,
+      user,
+      authModal,
+      publishModalOpen,
+      selectedRideId,
+      toastMessage,
+      refreshRides,
+      openAuthModal,
+      closeAuthModal,
+      login,
+      logout,
+      openPublishModal,
+      closePublishModal,
+      publishRide,
+      openRideModal,
+      closeRideModal,
+      bookRide,
+      clearToast,
+      showToast,
+    }),
+    [
+      rides,
+      bookings,
+      user,
+      authModal,
+      publishModalOpen,
+      selectedRideId,
+      toastMessage,
+      refreshRides,
+      openAuthModal,
+      closeAuthModal,
+      login,
+      logout,
+      openPublishModal,
+      closePublishModal,
+      publishRide,
+      openRideModal,
+      closeRideModal,
+      bookRide,
+      clearToast,
+      showToast,
+    ],
+  );
 
   return (
-    <SahyatraContext.Provider
-      value={{
-        rides,
-        bookings,
-        user,
-        authModal,
-        publishModalOpen,
-        selectedRideId,
-        toastMessage,
-        refreshRides,
-        openAuthModal: (mode) => setAuthModal(mode),
-        closeAuthModal: () => setAuthModal(null),
-        login: (profile) => {
-          setUser(profile);
-          try {
-            localStorage.setItem('sahyatra_user_v1', JSON.stringify(profile));
-          } catch {
-            // Ignore
-          }
-          setAuthModal(null);
-          setToastMessage(`Welcome back, ${profile.name}!`);
-        },
-        logout: () => {
-          setUser(null);
-          try {
-            localStorage.removeItem('sahyatra_user_v1');
-          } catch {
-            // Ignore
-          }
-          setToastMessage('Signed out of CarPooling.');
-        },
-        openPublishModal: () => setPublishModalOpen(true),
-        closePublishModal: () => setPublishModalOpen(false),
-        publishRide,
-        openRideModal: (id) => setSelectedRideId(id),
-        closeRideModal: () => setSelectedRideId(null),
-        bookRide,
-        clearToast: () => setToastMessage(null),
-        showToast: (msg) => setToastMessage(msg),
-      }}
-    >
+    <SahyatraContext.Provider value={contextValue}>
       {children}
     </SahyatraContext.Provider>
   );

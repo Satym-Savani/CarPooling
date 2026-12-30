@@ -2,11 +2,13 @@
 
 import type { Booking, PaymentMethod } from '@sahyatra/types';
 import { formatDateLabel, formatINR } from '@sahyatra/utils';
+import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useSahyatra } from './SahyatraProvider';
 
 export function RideDetailModal() {
-  const { rides, selectedRideId, closeRideModal, bookRide } = useSahyatra();
+  const { rides, selectedRideId, closeRideModal, bookRide, user, showToast } = useSahyatra();
+  const router = useRouter();
   const ride = rides.find((r) => r.id === selectedRideId) || null;
 
   const [seats, setSeats] = useState(1);
@@ -35,6 +37,13 @@ export function RideDetailModal() {
   const total = ride.pricePerSeat * seats;
 
   const handleConfirm = async () => {
+    if (!user) {
+      const target = `/rides/${ride.id}`;
+      closeRideModal();
+      showToast('Please log in to book a ride.');
+      router.push(`/login?next=${encodeURIComponent(target)}`);
+      return;
+    }
     setSubmitting(true);
     try {
       const booking = await bookRide(ride.id, seats, paymentMethod);

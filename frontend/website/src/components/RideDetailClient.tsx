@@ -3,7 +3,9 @@
 import type { Booking, PaymentMethod, Ride } from '@sahyatra/types';
 import { formatDateLabel, formatINR } from '@sahyatra/utils';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useMemo, useState, type FormEvent } from 'react';
+import { GoogleRouteMap } from './GoogleRouteMap';
 import { useSahyatra } from './SahyatraProvider';
 
 interface RideDetailClientProps {
@@ -28,6 +30,7 @@ const PREF_ICON_MAP: Record<string, string> = {
 
 export function RideDetailClient({ initialRide, rideId }: RideDetailClientProps) {
   const { rides, bookRide, showToast, user } = useSahyatra();
+  const router = useRouter();
 
   const ride = useMemo(
     () => rides.find((r) => r.id === rideId) || initialRide,
@@ -91,6 +94,11 @@ export function RideDetailClient({ initialRide, rideId }: RideDetailClientProps)
 
   const handleBook = async () => {
     if (isSoldOut) return;
+    if (!user) {
+      showToast('Please log in to book a ride.');
+      router.push(`/login?next=${encodeURIComponent(`/rides/${ride.id}`)}`);
+      return;
+    }
     setError(null);
     setSubmitting(true);
     try {
@@ -266,6 +274,32 @@ export function RideDetailClient({ initialRide, rideId }: RideDetailClientProps)
                     <p className="text-body-sm text-on-surface-variant mt-0.5">{ride.dropoffPoint}</p>
                   </div>
                 </div>
+              </div>
+
+              {/* Embedded Google Route Map */}
+              <div className="flex flex-col gap-gutter-xs">
+                <div className="flex items-center justify-between">
+                  <span className="text-label-md text-secondary flex items-center gap-gutter-xs">
+                    <span className="material-symbols-outlined text-primary text-title-md" aria-hidden="true">
+                      map
+                    </span>
+                    <span>Route map · {ride.via}</span>
+                  </span>
+                  <Link
+                    href={`/rides/map?from=${encodeURIComponent(ride.origin)}&to=${encodeURIComponent(ride.destination)}`}
+                    className="text-label-sm text-primary font-semibold hover:underline"
+                  >
+                    Open full map →
+                  </Link>
+                </div>
+                <GoogleRouteMap
+                  rides={[ride]}
+                  selectedRideId={ride.id}
+                  onSelectRide={() => {}}
+                  originCity={ride.origin}
+                  destinationCity={ride.destination}
+                  compact
+                />
               </div>
             </section>
 

@@ -189,6 +189,33 @@ function RidesContent() {
                 </span>
                 <span>{editingSearch ? 'Close' : 'Modify search'}</span>
               </button>
+
+              <div
+                className="inline-flex items-center bg-surface-container-low p-1 rounded-md border border-outline-variant/50"
+                role="group"
+                aria-label="View mode"
+              >
+                <span className="inline-flex items-center gap-1 px-gutter-md py-1 rounded-sm bg-surface-card text-secondary shadow-sm text-label-md">
+                  <span className="material-symbols-outlined text-title-sm text-primary" aria-hidden="true">
+                    view_list
+                  </span>
+                  <span>List</span>
+                </span>
+                <Link
+                  href={`/rides/map?${new URLSearchParams({
+                    ...(fromParam ? { from: fromParam } : {}),
+                    ...(toParam ? { to: toParam } : {}),
+                    date: dateParam,
+                    seats: String(seatsParam),
+                  }).toString()}`}
+                  className="inline-flex items-center gap-1 px-gutter-md py-1 rounded-sm text-label-md text-on-surface-variant hover:text-secondary transition-colors duration-state-change"
+                >
+                  <span className="material-symbols-outlined text-title-sm" aria-hidden="true">
+                    map
+                  </span>
+                  <span>Map</span>
+                </Link>
+              </div>
             </div>
           </div>
 

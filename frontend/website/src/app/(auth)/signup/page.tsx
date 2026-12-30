@@ -1,14 +1,26 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { Suspense, useState, type FormEvent } from 'react';
 import GoogleButton from '@/components/GoogleButton';
 import { useSahyatra } from '@/components/SahyatraProvider';
 
-export default function SignupPage() {
+function getSafeNextPath(nextParam: string | null): string {
+  if (nextParam && nextParam.startsWith('/') && !nextParam.startsWith('//')) {
+    return nextParam;
+  }
+  return '/rides';
+}
+
+function SignupForm() {
   const { login } = useSahyatra();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const nextRaw = searchParams.get('next');
+  const nextPath = getSafeNextPath(nextRaw);
+  const loginHref = nextRaw ? `/login?next=${encodeURIComponent(nextPath)}` : '/login';
+
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phoneDigits, setPhoneDigits] = useState('');
@@ -48,7 +60,7 @@ export default function SignupPage() {
         return;
       }
       login(data.user);
-      router.push('/rides');
+      router.push(nextPath);
     } catch {
       setError('Unable to reach server. Please try again.');
     } finally {
@@ -61,7 +73,9 @@ export default function SignupPage() {
       <div className="bg-surface-card rounded-xl shadow-elevated border border-outline-variant/50 w-full max-w-md p-gutter-xl">
         <h1 className="font-headline text-headline-sm text-secondary mb-gutter-sm">Create your account</h1>
         <p className="text-body-sm text-on-surface-variant mb-gutter-lg">
-          Join verified commuters across Gujarat and Mumbai.
+          {nextPath.startsWith('/rides/')
+            ? 'Create an account to continue booking your seat on CarPooling.'
+            : 'Join verified commuters across Gujarat and Mumbai.'}
         </p>
         <form onSubmit={handleSubmit} className="flex flex-col gap-gutter-md">
           {error && (
@@ -127,16 +141,32 @@ export default function SignupPage() {
             <div className="flex-1 h-px bg-outline-variant/60" />
           </div>
 
-          <GoogleButton onSuccess={() => router.push('/rides')} />
+          <GoogleButton onSuccess={() => router.push(nextPath)} />
 
           <p className="text-center text-body-sm text-on-surface-variant">
             Already have an account?{' '}
-            <Link href="/login" className="text-primary font-semibold hover:underline">
+            <Link href={loginHref} className="text-primary font-semibold hover:underline">
               Log in
             </Link>
           </p>
         </form>
       </div>
     </main>
+  );
+}
+
+export default function SignupPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="flex-1 flex items-center justify-center px-page-margin-mobile py-section">
+          <div className="bg-surface-card rounded-xl shadow-elevated border border-outline-variant/50 w-full max-w-md p-gutter-xl text-center text-body-sm text-on-surface-variant">
+            Loading sign up...
+          </div>
+        </main>
+      }
+    >
+      <SignupForm />
+    </Suspense>
   );
 }

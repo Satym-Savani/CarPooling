@@ -57,6 +57,14 @@ export function Header() {
               </span>
               <span>Offer a ride</span>
             </button>
+            <Link
+              href="/my-rides"
+              className={`text-label-lg transition-colors duration-state-change ${
+                pathname.startsWith('/my-rides') ? 'text-primary font-semibold' : 'text-on-surface-variant hover:text-secondary'
+              }`}
+            >
+              My rides
+            </Link>
             <button
               type="button"
               onClick={() => scrollToSection('how-it-works')}
@@ -85,7 +93,7 @@ export function Header() {
         <div className="hidden md:flex items-center gap-gutter-sm">
           {bookings.length > 0 && (
             <Link
-              href="/bookings"
+              href="/my-rides"
               className="inline-flex items-center gap-1.5 min-h-[40px] px-gutter-md bg-primary-container text-on-primary-container rounded-md text-label-md hover:bg-surface-variant transition-colors duration-state-change"
             >
               <span className="material-symbols-outlined text-title-md" aria-hidden="true">
@@ -184,6 +192,9 @@ export function Header() {
           >
             Offer a ride
           </button>
+          <Link href="/my-rides" onClick={() => setMobileMenuOpen(false)} className="py-2 text-label-lg text-secondary">
+            My rides
+          </Link>
           <button
             type="button"
             onClick={() => scrollToSection('how-it-works')}
